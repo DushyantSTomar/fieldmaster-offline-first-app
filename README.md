@@ -1,97 +1,102 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# FieldMaster - Offline-First Field Sales App
 
-# Getting Started
+**FieldMaster** is a robust, production-grade mobile application designed for field sales agents operating in areas with unstable internet connectivity. Built with **React Native** and **SQLite**, it follows a strict **Offline-First** architecture, ensuring 100% functionality without a network connection.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 🚀 Key Features
 
-## Step 1: Start Metro
+### 1. Offline-First Architecture
+- **Local SQLite Database:** All data (Visits, Clients, Photos) is stored locally first using `react-native-quick-sqlite`.
+- **Sync Queue:** Mutations (Create/Update/Delete) are queued and automatically synced when the network becomes available.
+- **Fault Tolerance:** The sync engine handles failures gracefully, retrying individual items without blocking the queue.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+### 2. Robust Visit Management
+- **Dashboard:** View daily schedules and quick stats.
+- **Visit Tracking:** Create and update visits with status (Pending/Completed).
+- **Rich Media:** Capture **Photos** and collect **Digital Signatures** directly in the app.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### 3. Advanced UI/UX
+- **Dark Mode:** Fully supported dark theme with high-contrast visibility.
+- **Dynamic Theming:** Seamless toggling between light and dark modes with persistent checking.
+- **Optimistic Updates:** UI updates instantly (e.g., Theme Toggle, Status Change) while background operations handle persistence.
 
-```sh
-# Using npm
-npm start
+### 4. Performance
+- **Optimized Lists:** Efficient rendering of large task lists.
+- **Native Performance:** Uses JSI-based SQLite bindings for lightning-fast database operations.
 
-# OR using Yarn
-yarn start
+## 🛠 Tech Stack
+
+- **Framework:** React Native (CLI)
+- **Language:** TypeScript
+- **State Management:** Redux Toolkit (Async Thunks)
+- **Navigation:** React Navigation v7
+- **Database:** react-native-quick-sqlite
+- **UI Components:** React Native Paper v5
+- **Charts:** React Native SVG
+- **Forms:** React Hook Form + Yup
+
+## 📱 Screenshots
+
+| Dashboard (Light) | Dashboard (Dark) | Component |
+| ----------------- | ---------------- | --------- |
+| *(Add Screens)*   | *(Add Screens)*  | *(Add)*   |
+
+## 🏁 Getting Started
+
+### Prerequisites
+- Node.js > 18
+- Ruby 2.6.10 (for iOS)
+- CocoaPods
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/DushyantSTomar/fieldmaster-offline-first-app.git
+   cd FieldSalesApp
+   ```
+
+2. **Install Dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Install iOS Pods**
+   ```bash
+   cd ios
+   pod install
+   cd ..
+   ```
+
+4. **Run the App**
+   ```bash
+   # iOS
+   npm run ios
+
+   # Android
+   npm run android
+   ```
+
+## 📂 Project Structure
+
+```
+src/
+├── database/         # SQLite Schema and Initialization
+├── navigation/       # Stack & Tab Navigators
+├── redux/            # Slices (Visits, Theme, Auth)
+├── screens/          # Application Screens
+├── services/         # Sync Service & API mocks
+├── theme/            # Custom Light/Dark Themes
+└── types/            # TypeScript Interfaces
 ```
 
-## Step 2: Build and run your app
+## 🤝 Contributing
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-### Android
+## 📄 License
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Distributed under the MIT License.
