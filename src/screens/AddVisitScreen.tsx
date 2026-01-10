@@ -1,7 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert, Image, TouchableOpacity } from 'react-native';
-import { Text, TextInput, Button, SegmentedButtons, useTheme, Appbar } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, TextInput, Button, SegmentedButtons, useTheme } from 'react-native-paper';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -12,11 +11,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../redux/store';
 import { addNewVisit } from '../redux/slices/visitsSlice';
 
+import { ScreenWrapper } from '../components/common/ScreenWrapper';
+import { AppHeader } from '../components/common/AppHeader';
+
 const schema = yup.object().shape({
     clientName: yup.string().required('Client Name is required'),
     location: yup.string().required('Location is required'),
     purpose: yup.string().required('Purpose is required'),
     notes: yup.string(),
+    status: yup.string(),
 });
 
 export const AddVisitScreen = () => {
@@ -24,6 +27,7 @@ export const AddVisitScreen = () => {
     const route = useRoute<any>();
     const theme = useTheme();
     const dispatch = useDispatch<AppDispatch>();
+    const { user } = useSelector((state: RootState) => state.auth);
     const isEdit = !!route.params?.visitId;
 
     // State
@@ -38,6 +42,7 @@ export const AddVisitScreen = () => {
             location: '',
             purpose: '',
             notes: '',
+            status: 'pending',
         }
     });
 
@@ -99,6 +104,7 @@ export const AddVisitScreen = () => {
             clientAddress: data.location, // Using location as address
             signature: signature || undefined,
             photo: photo || undefined,
+            userId: user?.id || 'unknown',
         };
 
         try {
@@ -114,11 +120,9 @@ export const AddVisitScreen = () => {
     const style = `.m-signature-pad--footer {display: none; margin: 0px;}`;
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => navigation.goBack()} />
-                <Appbar.Content title={isEdit ? 'Update Visit' : 'New Visit'} />
-            </Appbar.Header>
+        <ScreenWrapper>
+            <AppHeader title={isEdit ? 'Update Visit' : 'New Visit'} />
+
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 {/* <Text variant="headlineSmall" style={styles.title}>{isEdit ? 'Update Visit' : 'New Visit'}</Text> */}
 
@@ -253,14 +257,11 @@ export const AddVisitScreen = () => {
                     Save Visit
                 </Button>
             </ScrollView>
-        </View>
+        </ScreenWrapper>
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
     scrollContent: {
         padding: 20,
         paddingBottom: 100,
@@ -294,8 +295,5 @@ const styles = StyleSheet.create({
         marginTop: 24,
         paddingVertical: 8,
     },
-    filesuccess: {
-        color: 'green',
-        marginTop: 4,
-    }
 });
+

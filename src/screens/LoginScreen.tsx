@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export const LoginScreen = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const dispatch = useDispatch<AppDispatch>();
     const { loading, error } = useSelector((state: RootState) => state.auth);
     const theme = useTheme();
@@ -52,9 +53,10 @@ export const LoginScreen = () => {
                         value={password}
                         onChangeText={setPassword}
                         mode="outlined"
-                        secureTextEntry
+                        secureTextEntry={!showPassword}
                         style={{ marginBottom: 16, backgroundColor: theme.colors.surface }}
                         left={<TextInput.Icon icon="lock-outline" />}
+                        right={<TextInput.Icon icon={showPassword ? "eye-off" : "eye"} onPress={() => setShowPassword(!showPassword)} />}
                     />
 
                     <Button

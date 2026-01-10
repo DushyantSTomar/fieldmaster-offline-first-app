@@ -45,7 +45,7 @@ export const loginUser = createAsyncThunk(
             }
 
             const user: User = {
-                id: '1',
+                id: credentials.email, // Use email as unique ID for now
                 name: 'Field Executive',
                 email: credentials.email,
                 token: 'mock-jwt-token',

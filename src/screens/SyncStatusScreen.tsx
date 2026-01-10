@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { Text, Button, ProgressBar, Card, List, Appbar, useTheme } from 'react-native-paper';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text, Button, ProgressBar, Card, List, useTheme } from 'react-native-paper';
 import { syncData } from '../services/syncService';
 import { fetchVisits } from '../redux/slices/visitsSlice'; // Import fetchVisits
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
 import dayjs from 'dayjs';
 
+import { ScreenWrapper } from '../components/common/ScreenWrapper';
+import { AppHeader } from '../components/common/AppHeader';
+
 export const SyncStatusScreen = () => {
     const navigation = useNavigation();
     const theme = useTheme(); // Import theme
     const dispatch = useDispatch<AppDispatch>();
     const { visits } = useSelector((state: RootState) => state.visits); // Get visits from Redux
+
+    const { user } = useSelector((state: RootState) => state.auth);
 
     // Calculate pending items (visits with sync_status === 'pending')
     // Note: In a real app, we might also check clients/photos tables, but visits covers the main user actions
@@ -28,7 +32,9 @@ export const SyncStatusScreen = () => {
         setStatus('Syncing');
         try {
             await syncData();
-            await dispatch(fetchVisits()); // Refresh local data from DB
+            if (user?.id) {
+                await dispatch(fetchVisits(user.id)); // Refresh local data from DB
+            }
             setLastSync(dayjs().format('hh:mm A'));
             setStatus('Success');
         } catch (error) {
@@ -39,12 +45,9 @@ export const SyncStatusScreen = () => {
     };
 
     return (
+        <ScreenWrapper>
+            <AppHeader title="Sync Status" />
 
-        <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-            <Appbar.Header>
-                <Appbar.BackAction onPress={() => navigation.goBack()} />
-                <Appbar.Content title="Sync Status" />
-            </Appbar.Header>
             <View style={styles.content}>
                 {/* <Text variant="headlineMedium" style={styles.title}>Sync Status</Text> */}
 
@@ -85,21 +88,13 @@ export const SyncStatusScreen = () => {
                     />
                 </List.Section>
             </View>
-        </View>
+        </ScreenWrapper>
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        // backgroundColor: '#F5F5F5', // Handled by theme
-    },
     content: {
         padding: 20,
-    },
-    title: {
-        marginBottom: 20,
-        fontWeight: 'bold',
     },
     card: {
         marginBottom: 20,

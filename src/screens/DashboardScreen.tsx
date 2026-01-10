@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { Text, Surface, Card, ProgressBar, IconButton, Avatar, useTheme, FAB, Button } from 'react-native-paper';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '../redux/store';
 import { fetchVisits } from '../redux/slices/visitsSlice';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { ScreenWrapper } from '../components/common/ScreenWrapper';
+import { ActionItem } from '../components/dashboard/ActionItem';
+import { VisitCard } from '../components/visits/VisitCard';
 
 export const DashboardScreen = () => {
     const { isConnected } = useNetInfo();
@@ -17,8 +19,10 @@ export const DashboardScreen = () => {
     const theme = useTheme();
 
     React.useEffect(() => {
-        dispatch(fetchVisits());
-    }, [dispatch]);
+        if (user?.id) {
+            dispatch(fetchVisits(user.id));
+        }
+    }, [dispatch, user?.id]);
 
     // Calculate real stats for TODAY
     const stats = React.useMemo(() => {
@@ -35,18 +39,8 @@ export const DashboardScreen = () => {
 
     const progress = stats.total > 0 ? stats.completed / stats.total : 0;
 
-    // Action Grid Item Component
-    const ActionItem = ({ icon, label, onPress, color }: any) => (
-        <TouchableOpacity style={styles.actionItemWrapper} onPress={onPress}>
-            <Surface style={[styles.actionItem, { backgroundColor: theme.colors.elevation.level2 }]} elevation={2}>
-                <Avatar.Icon size={48} icon={icon} style={{ backgroundColor: color + '20' }} color={color} />
-                <Text variant="labelMedium" style={[styles.actionLabel, { color: theme.colors.onSurface }]}>{label}</Text>
-            </Surface>
-        </TouchableOpacity>
-    );
-
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+        <ScreenWrapper>
             {/* Header */}
             <View style={[styles.header, { backgroundColor: theme.colors.surface }]}>
                 <View style={styles.headerLeft}>
@@ -121,41 +115,13 @@ export const DashboardScreen = () => {
                 {stats.todaysVisits.length === 0 ? (
                     <Text style={{ color: theme.colors.onSurfaceVariant, fontStyle: 'italic' }}>No visits scheduled for today.</Text>
                 ) : (
-                    stats.todaysVisits.map((visit, i) => {
-                        const isCompleted = visit.status === 'completed';
-                        return (
-                            <TouchableOpacity
-                                key={visit.id}
-                                onPress={() => navigation.navigate('AddVisit', { visitId: visit.id })}
-                                disabled={isCompleted}
-                            >
-                                <Surface style={[styles.taskCard, { backgroundColor: theme.colors.surface }, isCompleted && { opacity: 0.7, backgroundColor: theme.dark ? '#1e293b' : '#f0fdf4' }]} elevation={1}>
-                                    <View style={styles.taskTime}>
-                                        <Text variant="labelLarge" style={{ fontWeight: 'bold', color: isCompleted ? (theme.dark ? '#86efac' : '#166534') : theme.colors.onSurface }}>
-                                            {new Date(visit.scheduled_at).getHours()}:{new Date(visit.scheduled_at).getMinutes().toString().padStart(2, '0')}
-                                        </Text>
-                                        <Text variant="labelSmall" style={{ color: isCompleted ? (theme.dark ? '#86efac' : '#166534') : theme.colors.onSurfaceVariant }}>
-                                            {new Date(visit.scheduled_at).getHours() >= 12 ? 'PM' : 'AM'}
-                                        </Text>
-                                    </View>
-                                    <View style={[styles.taskDivider, isCompleted && { backgroundColor: '#86efac' }]} />
-                                    <View style={styles.taskInfo}>
-                                        <Text variant="titleSmall" style={{ fontWeight: 'bold', textDecorationLine: isCompleted ? 'line-through' : 'none', color: isCompleted ? (theme.dark ? '#86efac' : '#166534') : theme.colors.onSurface }}>
-                                            {(visit as any).client_name || 'Client'}
-                                        </Text>
-                                        <Text variant="bodySmall" style={{ color: isCompleted ? (theme.dark ? '#86efac' : '#15803d') : theme.colors.onSurfaceVariant }} numberOfLines={1}>
-                                            {(visit as any).client_address || visit.purpose}
-                                        </Text>
-                                    </View>
-                                    <IconButton
-                                        icon={isCompleted ? "check-circle" : "chevron-right"}
-                                        iconColor={isCompleted ? "#166534" : undefined}
-                                        size={20}
-                                    />
-                                </Surface>
-                            </TouchableOpacity>
-                        );
-                    })
+                    stats.todaysVisits.map((visit, i) => (
+                        <VisitCard
+                            key={visit.id}
+                            visit={visit}
+                            onPress={() => navigation.navigate('AddVisit', { visitId: visit.id })}
+                        />
+                    ))
                 )}
 
             </ScrollView>
@@ -166,14 +132,11 @@ export const DashboardScreen = () => {
                 color="white"
                 onPress={() => navigation.navigate('AddVisit')}
             />
-        </SafeAreaView>
+        </ScreenWrapper>
     );
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-    },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -232,48 +195,11 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         marginBottom: 24,
     },
-    actionItemWrapper: {
-        width: '48%',
-        marginBottom: 16,
-    },
-    actionItem: {
-        padding: 16,
-        borderRadius: 16,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    actionLabel: {
-        marginTop: 8,
-        fontWeight: '600',
-        color: '#334155',
-    },
     sectionHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 4,
-    },
-    taskCard: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: 'white',
-        borderRadius: 16,
-        padding: 16,
-        marginBottom: 12,
-    },
-    taskTime: {
-        alignItems: 'center',
-        marginRight: 16,
-        width: 40,
-    },
-    taskDivider: {
-        width: 1,
-        height: '80%',
-        backgroundColor: '#E2E8F0',
-        marginRight: 16,
-    },
-    taskInfo: {
-        flex: 1,
     },
     fab: {
         position: 'absolute',
@@ -282,3 +208,4 @@ const styles = StyleSheet.create({
         bottom: 0,
     },
 });
+
